@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gray Tech Co — Card Admin</title>
+<link rel="icon" href="logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-0:#0a0b0e; --bg-1:#111319; --panel:#16181f; --panel-2:#1c1f28;
+    --line:#2a2e3a; --text:#e7e9ee; --muted:#9aa2b1;
+    --accent:#62e6f5; --accent-2:#8b93a7; --glow:rgba(98,230,245,0.18);
+    --danger:#f56262;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Inter",system-ui,sans-serif; color:var(--text);
+    background:radial-gradient(1200px 600px at 50% -10%, #1a1d27 0%, transparent 60%), var(--bg-0);
+    min-height:100vh; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3 { font-family:"Space Grotesk",sans-serif; }
+  a { color:var(--accent); }
+
+  /* ---- Login ---- */
+  .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login {
+    width:100%; max-width:360px; background:var(--panel); border:1px solid var(--line);
+    border-radius:18px; padding:32px 28px; box-shadow:0 30px 80px rgba(0,0,0,0.5);
+  }
+  .login .logo { width:60px; height:60px; border-radius:14px; overflow:hidden; margin:0 auto 18px;
+    border:1px solid var(--line); }
+  .login .logo img { width:100%; height:100%; object-fit:cover; }
+  .login h1 { font-size:20px; text-align:center; margin-bottom:4px; }
+  .login p { text-align:center; color:var(--muted); font-size:13px; margin-bottom:22px; }
+
+  label { display:block; font-size:12px; font-weight:600; color:var(--muted);
+    margin:14px 0 6px; letter-spacing:0.3px; }
+  input, textarea {
+    width:100%; background:var(--bg-1); border:1px solid var(--line); color:var(--text);
+    border-radius:10px; padding:11px 13px; font-size:14px; font-family:inherit;
+    transition:border-color .12s ease;
+  }
+  input:focus, textarea:focus { outline:none; border-color:var(--accent); }
+  textarea { resize:vertical; min-height:64px; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:none; border-radius:11px; cursor:pointer; font-family:"Space Grotesk",sans-serif;
+    font-weight:700; font-size:14px; padding:12px 18px;
+    color:#06222a; background:linear-gradient(120deg, var(--accent), #9be9f3);
+    box-shadow:0 8px 22px var(--glow); transition:transform .12s ease, filter .12s ease; }
+  .btn:hover { transform:translateY(-2px); filter:brightness(1.05); }
+  .btn-block { width:100%; margin-top:22px; }
+  .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--line); box-shadow:none; }
+  .btn-ghost:hover { border-color:var(--accent); }
+  .err { color:var(--danger); font-size:13px; margin-top:14px; text-align:center; min-height:18px; }
+
+  /* ---- App ---- */
+  .topbar { display:flex; align-items:center; justify-content:space-between;
+    padding:16px 22px; border-bottom:1px solid var(--line); position:sticky; top:0;
+    background:rgba(10,11,14,0.85); backdrop-filter:blur(8px); z-index:10; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand img { width:34px; height:34px; border-radius:9px; }
+  .brand b { font-family:"Space Grotesk",sans-serif; font-size:16px; }
+  .brand span { color:var(--muted); font-size:13px; }
+
+  .wrap { max-width:1080px; margin:0 auto; padding:24px 22px 60px; }
+  .tabs { display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap; }
+  .tab { padding:10px 18px; border-radius:11px; border:1px solid var(--line);
+    background:var(--panel); color:var(--muted); cursor:pointer; font-weight:600; font-size:14px; }
+  .tab.active { color:#06222a; background:linear-gradient(120deg, var(--accent), #9be9f3); border-color:transparent; }
+
+  .grid { display:grid; grid-template-columns:1fr 380px; gap:28px; align-items:start; }
+  @media (max-width:860px){ .grid { grid-template-columns:1fr; } }
+
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .panel h2 { font-size:16px; margin-bottom:4px; }
+  .panel .sub { color:var(--muted); font-size:12.5px; margin-bottom:8px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:520px){ .row2 { grid-template-columns:1fr; } }
+  .save-row { display:flex; align-items:center; gap:14px; margin-top:22px; }
+  .saved { color:var(--accent); font-size:13px; opacity:0; transition:opacity .2s ease; }
+  .saved.show { opacity:1; }
+
+  /* preview reuses card styles (scoped) */
+  .preview-card {
+    background:linear-gradient(180deg, var(--panel) 0%, var(--bg-1) 100%);
+    border:1px solid var(--line); border-radius:22px; overflow:hidden; position:relative; }
+  .preview-card .hero { padding:30px 24px 18px; text-align:center; }
+  .preview-card .logo-wrap { width:84px; height:84px; margin:0 auto 14px; border-radius:18px;
+    background:linear-gradient(160deg,#20232d,#0e0f14); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .preview-card .logo-wrap img { width:100%; height:100%; object-fit:cover; }
+  .preview-card .name { font-family:"Space Grotesk",sans-serif; font-size:23px; font-weight:700; }
+  .preview-card .title { margin-top:4px; font-size:13px; font-weight:600; color:var(--accent);
+    text-transform:uppercase; letter-spacing:1.4px; }
+  .preview-card .company { margin-top:9px; font-weight:600; font-size:14px; }
+  .preview-card .tagline { margin-top:6px; font-size:13px; color:var(--muted); line-height:1.5; }
+  .preview-card .chips { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:14px 0 2px; }
+  .preview-card .chip { font-size:11px; font-weight:600; color:var(--accent-2);
+    background:var(--panel-2); border:1px solid var(--line); padding:5px 11px; border-radius:999px; }
+  .preview-card .actions { padding:8px 18px; display:grid; gap:9px; }
+  .preview-card .action { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 6px;
+    border-radius:12px; background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    text-decoration:none; font-size:11.5px; font-weight:600; }
+  .preview-card .action svg { width:20px; height:20px; stroke:var(--accent); }
+  .preview-card .save { margin:12px 18px 4px; display:flex; align-items:center; justify-content:center; gap:9px;
+    padding:13px; border:none; border-radius:12px; cursor:pointer; font-family:"Space Grotesk",sans-serif;
+    font-weight:700; font-size:14px; color:#06222a; background:linear-gradient(120deg,var(--accent),#9be9f3);
+    width:calc(100% - 36px); }
+  .preview-card .save svg { width:18px; height:18px; stroke:#06222a; }
+  .preview-card .socials { display:flex; justify-content:center; gap:10px; padding:8px 18px 4px; }
+  .preview-card .socials a { width:36px; height:36px; display:flex; align-items:center; justify-content:center;
+    border-radius:10px; background:var(--panel-2); border:1px solid var(--line); color:var(--muted); }
+  .preview-card .socials svg { width:17px; height:17px; }
+  .preview-card .footer { padding:18px; text-align:center; font-size:10.5px; color:#5e6675; }
+  .preview-card .footer a { color:var(--accent-2); text-decoration:none; }
+
+  .qr-block { margin-top:20px; text-align:center; }
+  .qr-box { width:200px; height:200px; margin:14px auto 0; background:#fff; border-radius:14px;
+    padding:12px; display:flex; align-items:center; justify-content:center; }
+  .qr-box canvas { width:100% !important; height:100% !important; }
+  .link-row { display:flex; gap:8px; margin-top:14px; }
+  .link-row input { font-size:12px; }
+  .mini { padding:9px 12px; font-size:12.5px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+  <!-- ================= LOGIN ================= -->
+  <div class="login-wrap" id="login-view">
+    <form class="login" id="login-form">
+      <div class="logo"><img src="logo.png" alt="GT" /></div>
+      <h1>Card Admin</h1>
+      <p>Gray Tech Co — enter your password</p>
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" autofocus required />
+      <button class="btn btn-block" type="submit">Sign in</button>
+      <div class="err" id="login-err"></div>
+    </form>
+  </div>
+
+  <!-- ================= APP ================= -->
+  <div id="app-view" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <img src="logo.png" alt="GT" />
+        <div><b>Card Admin</b> &nbsp; <span id="who"></span></div>
+      </div>
+      <button class="btn btn-ghost mini" id="logout">Sign out</button>
+    </div>
+
+    <div class="wrap">
+      <div class="tabs" id="tabs"></div>
+
+      <div class="grid">
+        <!-- Editor -->
+        <div class="panel">
+          <h2>Edit card</h2>
+          <div class="sub" id="editing-slug"></div>
+          <div class="row2">
+            <div><label>Name</label><input id="f-name" /></div>
+            <div><label>Title</label><input id="f-title" /></div>
+          </div>
+          <div class="row2">
+            <div><label>Phone (blank = hidden)</label><input id="f-phone" placeholder="+1 (202) 438-8705" /></div>
+            <div><label>Email</label><input id="f-email" /></div>
+          </div>
+          <label>Company</label><input id="f-company" />
+          <label>Tagline</label><textarea id="f-tagline"></textarea>
+          <label>Website</label><input id="f-website" />
+          <label>Service chips (comma-separated)</label><input id="f-chips" placeholder="Websites, Local SEO" />
+          <div class="row2">
+            <div><label>LinkedIn URL</label><input id="f-linkedin" /></div>
+            <div><label>Instagram URL</label><input id="f-instagram" /></div>
+          </div>
+          <div class="row2">
+            <div><label>X / Twitter URL</label><input id="f-x" /></div>
+            <div><label>Facebook URL</label><input id="f-facebook" /></div>
+          </div>
+
+          <div class="save-row">
+            <button class="btn" id="save-btn">Save changes</button>
+            <button class="btn btn-ghost mini" id="reset-btn">Reset to defaults</button>
+            <span class="saved" id="saved-msg">✓ Saved — live now</span>
+          </div>
+          <div class="err" id="save-err"></div>
+        </div>
+
+        <!-- Preview + QR -->
+        <div>
+          <div class="panel">
+            <h2>Live preview</h2>
+            <div class="sub">Updates as you type. Save to publish.</div>
+            <div class="preview-card" id="preview" style="margin-top:14px">
+              <section class="hero">
+                <div class="logo-wrap"><img src="logo.png" alt="GT" /></div>
+                <h1 class="name" id="js-name"></h1>
+                <div class="title" id="js-title"></div>
+                <div class="company" id="js-company"></div>
+                <p class="tagline" id="js-tagline"></p>
+                <div class="chips" id="js-chips"></div>
+              </section>
+              <nav class="actions" id="js-actions"></nav>
+              <button class="save" id="js-save">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save to Contacts
+              </button>
+              <div class="socials" id="js-socials"></div>
+              <footer class="footer"><span id="js-footer"></span></footer>
+            </div>
+          </div>
+
+          <div class="panel qr-block" style="margin-top:20px">
+            <h2>QR code</h2>
+            <div class="sub" id="qr-sub">People scan this to open the card.</div>
+            <div class="qr-box" id="qr-box"></div>
+            <div class="link-row">
+              <input id="card-link" readonly />
+              <button class="btn btn-ghost mini" id="copy-link">Copy</button>
+            </div>
+            <button class="btn btn-block" id="dl-qr" style="margin-top:12px">Download QR (PNG)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="config.js"></script>
+  <script src="card-common.js"></script>
+  <script>
+  const $ = (id) => document.getElementById(id);
+  const slugs = Object.keys(window.GTC_CONFIG.CARDS);
+  let activeSlug = slugs[0];
+  let current = {};          // working copy of the active card
+  let qrCanvas = null;
+
+  // ---------- Auth ----------
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("login-err").textContent = "";
+    const { error } = await _supa.auth.signInWithPassword({
+      email: window.GTC_CONFIG.ADMIN_EMAIL,
+      password: $("password").value
+    });
+    if (error) { $("login-err").textContent = error.message; return; }
+    showApp();
+  });
+
+  $("logout").addEventListener("click", async () => {
+    await _supa.auth.signOut();
+    location.reload();
+  });
+
+  async function init() {
+    const { data } = await _supa.auth.getSession();
+    if (data.session) showApp();
+  }
+
+  async function showApp() {
+    const { data } = await _supa.auth.getUser();
+    $("who").textContent = data.user ? data.user.email : "";
+    $("login-view").classList.add("hidden");
+    $("app-view").classList.remove("hidden");
+    buildTabs();
+    await selectCard(activeSlug);
+  }
+
+  // ---------- Tabs ----------
+  function buildTabs() {
+    const t = $("tabs"); t.innerHTML = "";
+    slugs.forEach(s => {
+      const b = document.createElement("button");
+      b.className = "tab" + (s === activeSlug ? " active" : "");
+      b.textContent = (window.GTC_CONFIG.CARDS[s].name || s);
+      b.onclick = () => selectCard(s);
+      t.appendChild(b);
+    });
+  }
+
+  async function selectCard(slug) {
+    activeSlug = slug;
+    buildTabs();
+    $("editing-slug").textContent = "URL: " + cardUrl(slug);
+    current = await loadCard(slug);
+    fillForm(current);
+    refreshPreview();
+    refreshQR();
+  }
+
+  // ---------- Form <-> data ----------
+  function fillForm(c) {
+    $("f-name").value = c.name || "";
+    $("f-title").value = c.title || "";
+    $("f-phone").value = c.phone || "";
+    $("f-email").value = c.email || "";
+    $("f-company").value = c.company || "";
+    $("f-tagline").value = c.tagline || "";
+    $("f-website").value = c.website || "";
+    $("f-chips").value = (c.chips || []).join(", ");
+    const s = c.socials || {};
+    $("f-linkedin").value = s.linkedin || "";
+    $("f-instagram").value = s.instagram || "";
+    $("f-x").value = s.x || "";
+    $("f-facebook").value = s.facebook || "";
+  }
+
+  function readForm() {
+    return {
+      name: $("f-name").value.trim(),
+      title: $("f-title").value.trim(),
+      phone: $("f-phone").value.trim(),
+      email: $("f-email").value.trim(),
+      company: $("f-company").value.trim(),
+      tagline: $("f-tagline").value.trim(),
+      website: $("f-website").value.trim(),
+      chips: $("f-chips").value.split(",").map(x => x.trim()).filter(Boolean),
+      socials: {
+        linkedin: $("f-linkedin").value.trim(),
+        instagram: $("f-instagram").value.trim(),
+        x: $("f-x").value.trim(),
+        facebook: $("f-facebook").value.trim()
+      }
+    };
+  }
+
+  function refreshPreview() {
+    renderCard(readForm(), document.getElementById("preview").parentElement);
+  }
+
+  // live preview on any input
+  document.querySelectorAll("#app-view input, #app-view textarea").forEach(el => {
+    if (el.id.startsWith("f-")) el.addEventListener("input", refreshPreview);
+  });
+
+  // ---------- Save ----------
+  $("save-btn").addEventListener("click", async () => {
+    $("save-err").textContent = "";
+    const payload = readForm();
+    const { error } = await _supa.from("business_card")
+      .upsert({ slug: activeSlug, data: payload, updated_at: new Date().toISOString() });
+    if (error) { $("save-err").textContent = error.message; return; }
+    current = payload;
+    const m = $("saved-msg"); m.classList.add("show");
+    setTimeout(() => m.classList.remove("show"), 2200);
+  });
+
+  $("reset-btn").addEventListener("click", () => {
+    fillForm(window.GTC_CONFIG.CARDS[activeSlug]);
+    refreshPreview();
+  });
+
+  // ---------- QR ----------
+  function refreshQR() {
+    const url = cardUrl(activeSlug);
+    $("card-link").value = url;
+    $("qr-sub").textContent = "People scan this to open " + (current.name || activeSlug) + "'s card.";
+    const box = $("qr-box"); box.innerHTML = "";
+    QRCode.toCanvas(url, { width: 360, margin: 1, color: { dark: "#0a0b0e", light: "#ffffff" } },
+      (err, canvas) => {
+        if (err) { box.textContent = "QR error"; return; }
+        qrCanvas = canvas; box.appendChild(canvas);
+      });
+  }
+
+  $("dl-qr").addEventListener("click", () => {
+    if (!qrCanvas) return;
+    const a = document.createElement("a");
+    a.href = qrCanvas.toDataURL("image/png");
+    a.download = "graytech-card-" + activeSlug + "-qr.png";
+    a.click();
+  });
+
+  $("copy-link").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("card-link").value);
+      $("copy-link").textContent = "Copied"; setTimeout(() => $("copy-link").textContent = "Copy", 1500);
+    } catch (e) {}
+  });
+
+  init();
+  </script>
+</body>
+</html>
