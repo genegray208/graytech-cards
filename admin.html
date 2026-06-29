@@ -119,7 +119,7 @@
   .qr-block { margin-top:20px; text-align:center; }
   .qr-box { width:200px; height:200px; margin:14px auto 0; background:#fff; border-radius:14px;
     padding:12px; display:flex; align-items:center; justify-content:center; }
-  .qr-box canvas { width:100% !important; height:100% !important; }
+  .qr-box canvas, .qr-box img { width:100% !important; height:100% !important; border-radius:6px; }
   .link-row { display:flex; gap:8px; margin-top:14px; }
   .link-row input { font-size:12px; }
   .mini { padding:9px 12px; font-size:12.5px; }
@@ -228,7 +228,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@04f46c6a0708418cb7b96fc563eacae0fbf77674/qrcode.min.js"></script>
   <script src="config.js"></script>
   <script src="card-common.js"></script>
   <script>
@@ -359,17 +359,21 @@
     $("card-link").value = url;
     $("qr-sub").textContent = "People scan this to open " + (current.name || activeSlug) + "'s card.";
     const box = $("qr-box"); box.innerHTML = "";
-    QRCode.toCanvas(url, { width: 360, margin: 1, color: { dark: "#0a0b0e", light: "#ffffff" } },
-      (err, canvas) => {
-        if (err) { box.textContent = "QR error"; return; }
-        qrCanvas = canvas; box.appendChild(canvas);
-      });
+    new QRCode(box, {
+      text: url, width: 360, height: 360,
+      colorDark: "#0a0b0e", colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
   }
 
   $("dl-qr").addEventListener("click", () => {
-    if (!qrCanvas) return;
+    const box = $("qr-box");
+    const canvas = box.querySelector("canvas");
+    const img = box.querySelector("img");
     const a = document.createElement("a");
-    a.href = qrCanvas.toDataURL("image/png");
+    if (canvas) a.href = canvas.toDataURL("image/png");
+    else if (img && img.src) a.href = img.src;
+    else return;
     a.download = "graytech-card-" + activeSlug + "-qr.png";
     a.click();
   });
