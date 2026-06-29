@@ -15,7 +15,7 @@ window.GTC_CONFIG = {
   // After you deploy to GitHub Pages, set this to the live folder URL,
   // e.g. "https://yourname.github.io/gray-tech-card/"
   // Leave "" to auto-detect from wherever the page is opened.
-  PUBLIC_BASE_URL: "",
+  PUBLIC_BASE_URL: "https://genegray208.github.io/graytech-cards/",
 
   // The cards in the system. Each "slug" is the ?c= value in the URL.
   // These are FALLBACK defaults — live values are loaded from Supabase.
